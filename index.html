@@ -1,0 +1,270 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+  <title>Jamboree 2027 - Lector QR</title>
+
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <style>
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 15px;
+      background: #eef2f7;
+      font-family: Arial, sans-serif;
+      color: #073B78;
+    }
+
+    main {
+      max-width: 500px;
+      margin: auto;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px #00000018;
+    }
+
+    header {
+      background: #073B78;
+      color: white;
+      text-align: center;
+      padding: 25px 15px;
+      border-bottom: 5px solid #FFCC00;
+    }
+
+    h1 {
+      font-size: 23px;
+    }
+
+    h2 {
+      font-size: 18px;
+      color: #FFCC00;
+    }
+
+    .contenido {
+      padding: 18px;
+    }
+
+    .modo {
+      background: #fff3cd;
+      color: #805b00;
+      padding: 12px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    #lector {
+      width: 100%;
+      min-height: 220px;
+      background: #20252b;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      margin-top: 12px;
+      border: none;
+      border-radius: 9px;
+      background: #FFCC00;
+      color: #073B78;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+    }
+
+    #detener {
+      background: #073B78;
+      color: white;
+    }
+
+    #resultado {
+      margin-top: 15px;
+      padding: 15px;
+      border-radius: 9px;
+      background: #eef2f7;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    footer {
+      background: #073B78;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      font-size: 12px;
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+<main>
+
+  <header>
+    <p>⚜ EQUIPO DE SERVICIO ⚜</p>
+    <h1>JAMBOREE NACIONAL 2027</h1>
+    <h2>CONTROL DE ALIMENTACIÓN</h2>
+    <p>16 al 25 de enero · Chile</p>
+  </header>
+
+  <div class="modo">
+    PRUEBA DE CÁMARA
+  </div>
+
+  <div class="contenido">
+
+    <div id="lector"></div>
+
+    <button id="activar" onclick="iniciarCamara()">
+      Activar cámara
+    </button>
+
+    <button id="detener"
+            onclick="detenerCamara()"
+            disabled>
+      Detener cámara
+    </button>
+
+    <div id="resultado" role="status">
+      Cámara desactivada
+    </div>
+
+  </div>
+
+  <footer>
+    Jamboree Nacional 2027<br>
+    Equipo de Servicio – Alimentación
+  </footer>
+
+</main>
+
+<script>
+
+  let lector = null;
+  let activo = false;
+
+  const activar = document.getElementById("activar");
+  const detener = document.getElementById("detener");
+  const resultado = document.getElementById("resultado");
+
+  function mostrar(texto, color) {
+
+    resultado.textContent = texto;
+    resultado.style.background = color;
+
+  }
+
+  async function iniciarCamara() {
+
+    if (activo) return;
+
+    activar.disabled = true;
+
+    mostrar("Iniciando cámara...", "#fff3cd");
+
+    try {
+
+      if (typeof Html5Qrcode === "undefined") {
+        throw new Error("Biblioteca QR no disponible");
+      }
+
+      lector = new Html5Qrcode("lector");
+
+      await lector.start(
+
+        { facingMode: "environment" },
+
+        {
+          fps: 10,
+          qrbox: 200
+        },
+
+        function(codigo) {
+
+          mostrar(
+            "QR leído correctamente: " + codigo,
+            "#e1f4e7"
+          );
+
+        },
+
+        function() {}
+
+      );
+
+      activo = true;
+      detener.disabled = false;
+
+      mostrar(
+        "Cámara activa. Escanea un código QR.",
+        "#e1f4e7"
+      );
+
+    } catch (error) {
+
+      activar.disabled = false;
+
+      mostrar(
+        "Error de cámara: " + String(error),
+        "#fde8e8"
+      );
+
+    }
+
+  }
+
+  async function detenerCamara() {
+
+    if (!activo || !lector) return;
+
+    detener.disabled = true;
+
+    try {
+
+      await lector.stop();
+
+      lector.clear();
+
+      activo = false;
+      activar.disabled = false;
+
+      mostrar(
+        "Cámara desactivada",
+        "#eef2f7"
+      );
+
+    } catch (error) {
+
+      detener.disabled = false;
+
+      mostrar(
+        "Error: " + String(error),
+        "#fde8e8"
+      );
+
+    }
+
+  }
+
+</script>
+
+</body>
+</html>
